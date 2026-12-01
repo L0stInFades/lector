@@ -1,14 +1,14 @@
 {
-  "versionCode": 24,
-  "versionName": "1.0.2",
-  "apkUrl": "https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.2/Lector-v1.0.2.apk",
+  "versionCode": 25,
+  "versionName": "1.0.3",
+  "apkUrl": "https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.2/Lector-v1.0.2.apk",
-    "https://ghfast.top/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.2/Lector-v1.0.2.apk",
-    "https://gh.llkk.cc/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.2/Lector-v1.0.2.apk"
+    "https://gh-proxy.com/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk",
+    "https://ghfast.top/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk",
+    "https://gh.llkk.cc/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk"
   ],
-  "notes": "系统语音：读不出当前文字时（比如手机里选的是英文语音，书是中文），不再一声不响地把整本书翻过去，而是停下来说明原因；只有标点的段落直接略过。\n暂停后续播：在只会自己出声的引擎上（如联想平板），读过英文段落再暂停，继续时不再漏掉两三句。\n英文界面：朗读出错时，「详情」按钮不再被挤没。",
-  "sha256": "3eddc8bdd9cacb1f15da69b2ef624a9191b5a2d526092ce04edc116af4252440",
+  "notes": "书架：「继续阅读」卡片的圆角重新设计，封面与卡片的转角同心，四周留白一样宽。\n生成的封面：不再在角落印「TXT / EPUB」格式字样。",
+  "sha256": "5889a181ced9f044a102f4ab64355bb33993bc8e282bf7969d2673cb3841a23b",
   "minSdk": 26,
-  "notesEn": "System voice: when it cannot read the text (for example the phone is set to an English voice and the book is Chinese), playback now stops and says why instead of silently flipping through the whole book. Passages with only punctuation are skipped.\nResume after pause: on engines that only speak aloud (such as Lenovo tablets), resuming no longer skips a couple of sentences when an English passage came just before.\nEnglish UI: the Details button on a playback error is no longer squeezed out."
+  "notesEn": "Library: the Continue reading card has redesigned corners. The cover now sits concentric with the card, with an even margin all around.\nGenerated covers: the TXT / EPUB format stamp in the corner is gone."
 }

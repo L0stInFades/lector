@@ -511,19 +511,20 @@ private fun BookCell(b: BookMeta, modifier: Modifier, onClick: () -> Unit, onLon
 @Composable
 private fun ContinueCard(b: BookMeta, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = echo
-    // 层级用「容器色阶」表达，这正是 M3 色调容器阶梯的用途：
-    // 继续阅读卡 = surfaceContainerHigh + 最大圆角（书架的主角），
-    // 书格卡 = surfaceContainer（同级并列），横幅 = surfaceContainer（附属通知）。
-    // 之前四个同级容器全用 surfaceContainer —— 有「围合」，但没有「层级」。
+    // 圆角同心：封面圆角 = 卡片圆角 − 内边距，封面四周的留白处处一样宽。
+    // 旧的 28 / 12 / 10 不同心，封面的角挤进卡片的角：对角线上只剩 9.5dp，两边却是 12dp。
+    // 卡片取 24，与更新卡片、缺 Key 横幅一致；算出的 8dp 落在小封面上，与书格里 14dp 的大封面同一个比例
+    val inset = 16.dp
+    val coverRadius = Radius.lgPlus - inset
     Row(
         modifier
             .fillMaxWidth()
             .echoPress(pressedScale = PressScale.Tile, onClick = onClick)
-            .glassSurface(RoundedCornerShape(Radius.xl), c.surfaceGlass())
-            .padding(12.dp),
+            .glassSurface(RoundedCornerShape(Radius.lgPlus), c.surfaceGlass())
+            .padding(inset),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.width(52.dp).height(76.dp).shadow(12.dp, RoundedCornerShape(10.dp))) { BookCover(b, Modifier.fillMaxSize(), radius = 10.dp, titleSize = 11) }
+        Box(Modifier.width(52.dp).height(76.dp).shadow(12.dp, RoundedCornerShape(coverRadius))) { BookCover(b, Modifier.fillMaxSize(), radius = coverRadius, titleSize = 11) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(S.shelf.continueReading, color = c.accent, style = MaterialTheme.typography.labelSmallEmphasized)

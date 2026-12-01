@@ -90,7 +90,8 @@ fun BookCover(book: BookMeta, modifier: Modifier = Modifier, radius: Dp = 14.dp,
             // 现在：① 色相仍由书名决定（书与书之间要能区分）；
             // ② 用 Google 的 Blend.harmonize 把它朝主色色相旋转（最多 15°），这正是这个函数的用途；
             // ③ 彩度直接取当前主色的彩度 —— 于是选「淡雅」时封面自动变淡，选「单色」时自动变灰；
-            // ④ 明度用固定的两档 HCT 色调，保证书名文字在任何色相上都读得出来。
+            // ④ 明度用固定的两档 HCT 色调，保证书名文字在任何色相上都读得出来；
+            // ⑤ 不印文件格式（TXT / EPUB）：真书封面上没有它，小封面上它还挤在书名底下。格式在长按的详情里。
             val scheme = MaterialTheme.colorScheme
             val isDark = echo.isDark
             val brush = remember(book.title, scheme.primary, isDark) {
@@ -119,13 +120,6 @@ fun BookCover(book: BookMeta, modifier: Modifier = Modifier, radius: Dp = 14.dp,
                 textAlign = TextAlign.Center,
                 lineHeight = (titleSize + 5).sp,
                 modifier = Modifier.padding(horizontal = 10.dp)
-            )
-            Text(
-                book.format.label.uppercase(),
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 8.sp,
-                letterSpacing = 2.sp,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 6.dp)
             )
         }
     }

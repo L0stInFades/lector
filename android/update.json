@@ -1,14 +1,14 @@
 {
-  "versionCode": 25,
-  "versionName": "1.0.3",
-  "apkUrl": "https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk",
+  "versionCode": 26,
+  "versionName": "1.0.4",
+  "apkUrl": "https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.4/Lector-v1.0.4.apk",
   "mirrors": [
-    "https://gh-proxy.com/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk",
-    "https://ghfast.top/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk",
-    "https://gh.llkk.cc/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.3/Lector-v1.0.3.apk"
+    "https://gh-proxy.com/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.4/Lector-v1.0.4.apk",
+    "https://ghfast.top/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.4/Lector-v1.0.4.apk",
+    "https://gh.llkk.cc/https://github.com/L0stInFades/echo-read/releases/download/android-v1.0.4/Lector-v1.0.4.apk"
   ],
-  "notes": "书架：「继续阅读」卡片的圆角重新设计，封面与卡片的转角同心，四周留白一样宽。\n生成的封面：不再在角落印「TXT / EPUB」格式字样。",
-  "sha256": "5889a181ced9f044a102f4ab64355bb33993bc8e282bf7969d2673cb3841a23b",
+  "notes": "语音服务：模型和音色目录更新到 2026 年 12 月。\n新服务：火山引擎豆包语音 3.0、阿里云百炼 Qwen-Audio 3.1。\nFish Audio：新增 S3 Pro 和免费的 S3 Pro Free。\nOpenRouter：认得 Qwen-Audio 3.1、Voxtral 3.0、StepAudio 3、Seed TTS 3.0 等新模型；已下架的模型自动换成还在的。\n更多音色：xAI 28 个音色，Deepgram 中文音色，阶跃星辰英文音色。\n停用提醒：阿里云 Qwen-TTS 旧接口和阶跃 step-tts-2 会标出停用日期。\n修复：换模型后，默认音色偶尔选到新模型没有的。",
+  "sha256": "bd15b857c412ebc2fbd8f96a82cdbb23aefd4a4b0acea48dc0a45a46c745d28b",
   "minSdk": 26,
-  "notesEn": "Library: the Continue reading card has redesigned corners. The cover now sits concentric with the card, with an even margin all around.\nGenerated covers: the TXT / EPUB format stamp in the corner is gone."
+  "notesEn": "Voice services: the model and voice catalog is updated to December 2026.\nNew services: Volcengine Doubao Speech 3.0 and Alibaba Qwen-Audio 3.1.\nFish Audio: adds S3 Pro and the free S3 Pro Free.\nOpenRouter: recognizes new models such as Qwen-Audio 3.1, Voxtral 3.0, StepAudio 3 and Seed TTS 3.0. Models that were taken down are swapped for ones still available.\nMore voices: 28 voices for xAI, Chinese voices for Deepgram, English voices for StepFun.\nRetirement notices: the older Alibaba Qwen-TTS API and StepFun step-tts-2 now show their end dates.\nFix: after switching models, the default voice could be one the new model does not have."
 }

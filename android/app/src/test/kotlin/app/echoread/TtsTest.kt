@@ -95,6 +95,54 @@ class TtsTest {
         assertNull(raw.lang)
     }
 
+    /** 2026-12 新上架的几个模型：音色 ID 各有各的写法，语种认错了，默认音色就会选错 */
+    @Test
+    fun newerModelVoices() {
+        // Voxtral 3：ID 只是编号，名字、语种、性别查表；上一代的情绪音色照样认得
+        val mei = Voices.describeVoice("mistralai/voxtral-mini-tts-3-0", "voice_3142")
+        assertEquals(listOf("Mei", "zh", "f", null), listOf(mei.label, mei.lang, mei.gender, mei.note))
+        val harriet = Voices.describeVoice("mistralai/voxtral-mini-tts-3-0", "voice_590")
+        assertEquals(listOf("Harriet", "en", "f", "en-GB"), listOf(harriet.label, harriet.lang, harriet.gender, harriet.note))
+        assertEquals("en", Voices.describeVoice("mistralai/voxtral-mini-tts-3-0", "gb_jane_neutral").lang)
+        assertEquals(66, Voices.catalogVoices("mistralai/voxtral-mini-tts-3-0").size)
+        assertEquals("voice_3142", Voices.defaultVoiceFor("mistralai/voxtral-mini-tts-3-0"))
+        // 通义 Qwen-Audio：loongjohn 只会说英语，中文界面不能拿它当默认音色去读中文
+        val john = Voices.describeVoice("qwen/qwen-audio-3.0-tts-flash", "loongjohn")
+        assertEquals(listOf("Loongjohn", "en", "m"), listOf(john.label, john.lang, john.gender))
+        assertEquals("longanhuan_v3.6", Voices.defaultVoiceFor("qwen/qwen-audio-3.0-tts-flash", listOf("loongjohn", "longanhuan_v3.6", "loongmary")))
+        assertEquals(12, Voices.catalogVoices("qwen/qwen-audio-3.0-tts-flash").size)
+        val huan = Voices.describeVoice("qwen/qwen-audio-3.1-tts-flash", "longanhuan_v3.1")
+        assertEquals(listOf("Longanhuan", "zh", "f"), listOf(huan.label, huan.lang, huan.gender))
+        assertEquals("首字母大写的是英语专用音色", "en", Voices.describeVoice("qwen/qwen-audio-3.1-tts-flash", "Emily_v3.1").lang)
+        val farol = Voices.describeVoice("qwen/qwen-audio-3.1-tts-flash", "qwen-audio-3.1-tts-flash-aurora_pt_br")
+        assertEquals(listOf("Aurora", "pt", "pt-br"), listOf(farol.label, farol.lang, farol.note))
+        assertEquals("other", Voices.describeVoice("qwen/qwen-audio-3.1-tts-flash", "qwen-audio-3.1-tts-flash-bituon_ceb").lang)
+        assertEquals("longanhuan_v3.1", Voices.defaultVoiceFor("qwen/qwen-audio-3.1-tts-flash"))
+        assertEquals("自己复刻的音色 ID 不去猜", null, Voices.describeVoice("qwen/qwen-audio-3.1-tts-flash", "cosyvoice-v3-mine-0a1b").lang)
+        assertEquals("Qwen3 TTS 的音色表不受影响", "zh", Voices.describeVoice("qwen/qwen3-tts-1.7b", "serena").lang)
+        assertTrue(Voices.modelHints("qwen/qwen-audio-3.1-tts-flash")?.instructions == true)
+        assertTrue("3.1 Next 没有音色参数", Voices.modelHints("qwen/qwen-audio-3.1-tts-next")?.voiceOptional == true)
+        // Deepgram Flux 和 Aura-2 的音色 ID 是一个写法
+        val sienna = Voices.describeVoice("deepgram/flux-tts", "flux-sienna-en")
+        assertEquals(listOf("Sienna", "en"), listOf(sienna.label, sienna.lang))
+        // MAI-Voice-2.1：性别查表；两处官方文档说法不一的不标
+        assertEquals("m", Voices.describeVoice("microsoft/mai-voice-2.1", "zh-CN-Grant:MAI-Voice-2.1").gender)
+        assertNull(Voices.describeVoice("microsoft/mai-voice-2.1", "th-TH-Krit:MAI-Voice-2.1").gender)
+        // 阶跃、豆包 3.0、AssemblyAI
+        assertEquals("livelybreezy-female", Voices.defaultVoiceFor("stepfun/stepaudio-3-tts"))
+        val dacey = Voices.describeVoice("bytedance-seed/seed-tts-3-0", "multi_female_dacey_v3_uranus_bigtts")
+        assertEquals(listOf("Dacey", "f"), listOf(dacey.label, dacey.gender))
+        assertEquals("m", Voices.describeVoice("bytedance-seed/seed-tts-3-0", "multi_male_tim_v3_uranus_bigtts").gender)
+        assertEquals("multi_female_tuanzi_v3_uranus_bigtts", Voices.defaultVoiceFor("bytedance-seed/seed-tts-3-0"))
+        assertEquals("aai-hongbin", Voices.defaultVoiceFor("assemblyai/assemblyai-tts-1-1", listOf("aai-antonioluis", "aai-nancy", "aai-hongbin")))
+        assertEquals("zh", Voices.describeVoice("assemblyai/assemblyai-tts-1-1", "aai-hongbin").lang)
+        // 1 代没有中文音色，列表头一个又是西班牙语的：默认给英语的
+        assertEquals("aai-nancy", Voices.defaultVoiceFor("assemblyai/assemblyai-tts-1", listOf("aai-antonioluis", "aai-nancy")))
+        // 已下架的 Zonos 不再有内置音色表；免费档跟着 Fish 的现役模型走
+        assertEquals(0, Voices.catalogVoices("zyphra/zonos-v0.1-hybrid").size)
+        assertEquals("fish-audio/s3-pro:free", Voices.RECOMMENDED_MODELS.single { it.id.endsWith(":free") }.id)
+    }
+
     @Test
     fun catalogAndGroups() {
         assertEquals(54, Voices.catalogVoices("hexgrad/kokoro-82m").size)

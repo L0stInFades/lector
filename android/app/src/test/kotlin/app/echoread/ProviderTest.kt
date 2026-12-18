@@ -50,7 +50,7 @@ import java.util.Base64
 /**
  * 服务目录（0.5.0）：内置目录的静态检查、模板求值、各家请求的形状、端到端的响应解码，以及旧存档迁移。
  *
- * 这里没有任何一家的真实 Key：请求形状逐条对照 2026-11-26 复核的官方文档写成断言，
+ * 这里没有任何一家的真实 Key：请求形状逐条对照 2026-12-18 复核的官方文档写成断言，
  * 响应解码用本机的假服务端到端跑真实的 OkHttp 路径。目录是数据，写错一个字段名这里就会红。
  */
 class ProviderTest {
@@ -96,6 +96,8 @@ class ProviderTest {
                 assertTrue("${s.id}：默认音色 ${s.defaultVoice} 不在音色表里", voices.isEmpty() || voices.any { it.id == s.defaultVoice })
             }
             if (s.sunset.isNotBlank()) assertTrue("${s.id}：sunset 写成 yyyy-mm-dd", Regex("\\d{4}-\\d{2}-\\d{2}").matches(s.sunset))
+            // 已下架的模型不能同时还摆在模型表里，更不能是默认模型：否则读档时会被换成它自己
+            assertEquals("${s.id}：下架的模型还在用", emptyList<String>(), s.removedModels.filter { id -> id == s.defaultModel || s.models.any { it.id == id } })
         }
         // 三个承重的 ID：迁移、缓存命名空间、自定义端点都认它们
         assertNotNull(Providers.spec(Providers.OPENROUTER))
@@ -290,7 +292,7 @@ class ProviderTest {
         val s = spec("fish")
         val noVoice = HttpSpeech.buildRequest(s.synth!!, HttpSpeech.vars(s, profile("fish"), "hi"))
         assertEquals("https://api.fish.audio/v1/tts", noVoice.url.toString())
-        assertEquals("模型走请求头", "s2.1-pro", noVoice.header("model"))
+        assertEquals("模型走请求头", "s3-pro", noVoice.header("model"))
         assertFalse("没选音色就不发 reference_id", json.parseToJsonElement(body(noVoice)).jsonObject.containsKey("reference_id"))
         val withVoice = HttpSpeech.buildRequest(s.synth!!, HttpSpeech.vars(s, profile("fish") { it.copy(voice = "abc123") }, "hi"))
         assertEquals("abc123", json.parseToJsonElement(body(withVoice)).jsonObject["reference_id"]!!.jsonPrimitive.content)
@@ -346,6 +348,37 @@ class ProviderTest {
         assertEquals(setOf("text"), json.parseToJsonElement(body(g)).jsonObject.keys)
     }
 
+    /** 2026-12 新接的两条：豆包语音合成 3.0 与通义 Qwen-Audio 3.1，地址和请求体都跟各自的上一代不同 */
+    @Test
+    fun seedTts3AndQwenAudioRequests() {
+        val volc = spec("volcengine-tts3")
+        val v = HttpSpeech.buildRequest(volc.synth!!, HttpSpeech.vars(volc, profile("volcengine-tts3"), "你好"))
+        assertEquals("音色在路径里", "https://voice.cn-beijing.volces.com/api/v3/text-to-speech/multi_female_tuanzi_v3_uranus_bigtts/streaming", v.url.toString())
+        assertEquals("KEY", v.header("X-Api-Key"))
+        val vb = json.parseToJsonElement(body(v)).jsonObject
+        assertEquals("doubao-seed-tts-3.0", vb["model_id"]!!.jsonPrimitive.content)
+        assertEquals("默认会把正文里的 [1] 当成音频标签吞掉，所以要关掉", "false", vb["enable_inline_tag"].toString())
+        assertEquals("mp3", vb["output_format"]!!.jsonObject["format"]!!.jsonPrimitive.content)
+
+        val qa = spec("dashscope-audio")
+        val q = HttpSpeech.buildRequest(qa.synth!!, HttpSpeech.vars(qa, profile("dashscope-audio"), "你好"))
+        assertEquals("https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer", q.url.toString())
+        val qb = json.parseToJsonElement(body(q)).jsonObject
+        assertEquals("qwen-audio-3.1-tts-flash", qb["model"]!!.jsonPrimitive.content)
+        assertEquals("longanhuan_v3.1", qb["input"]!!.jsonObject["voice"]!!.jsonPrimitive.content)
+        assertFalse("没写语气就不发 instruction", qb["input"]!!.jsonObject.containsKey("instruction"))
+        val styled = HttpSpeech.buildRequest(qa.synth!!, HttpSpeech.vars(qa, profile("dashscope-audio") { it.copy(style = "温柔") }, "你好"))
+        assertEquals("温柔", json.parseToJsonElement(body(styled)).jsonObject["input"]!!.jsonObject["instruction"]!!.jsonPrimitive.content)
+        // 业务空间专属域名：填进「自定义地址」就行，路径不变
+        val own = profile("dashscope-audio") { it.copy(baseUrl = "https://llm-abc.cn-beijing.maas.aliyuncs.com/api/v1") }
+        assertEquals("https://llm-abc.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer", HttpSpeech.buildRequest(qa.synth!!, HttpSpeech.vars(qa, own, "你好")).url.toString())
+        // 音色不能跨模型混用：Plus 只有四个旗舰音色，英语专用音色只在 Flash 的表里
+        assertEquals(4, Providers.staticVoices(qa, "qwen-audio-3.1-tts-plus").size)
+        I18n.apply(AppLanguage.EN)
+        assertEquals("Abby_v3.1", Providers.newProfile(qa, emptyList()).voice)
+        assertEquals("longanhuan_v3.1", Providers.defaultVoice(qa, "qwen-audio-3.1-tts-plus"))
+    }
+
     @Test
     fun openAiFamilyQuirks() {
         // 阶跃：语气参数叫 instruction，只有支持的模型才发
@@ -356,6 +389,9 @@ class ProviderTest {
         assertNull(body["instructions"])
         val mini = Providers.openAiConfig(step, sp.copy(model = "step-tts-mini"))
         assertEquals("不支持语气的模型不发这个字段", "", mini.instructions)
+        // Step TTS Mini 支持的音色比新模型少：选它时不能给出它没有的音色
+        assertFalse(Providers.staticVoices(step, "step-tts-mini").any { it.id == "zixinnansheng" })
+        assertTrue(Providers.staticVoices(step, "stepaudio-3-tts").any { it.id == "zixinnansheng" })
         // 智谱只回 wav / pcm：response_format 必须显式写 wav
         val zhipu = Providers.openAiConfig(spec("zhipu"), profile("zhipu"))
         assertEquals("wav", SpeechApi.buildSpeechBody(zhipu, "你好")["response_format"]!!.jsonPrimitive.content)
@@ -368,6 +404,11 @@ class ProviderTest {
         assertFalse(Providers.supportsStyle(spec("openai"), "tts-1"))
         assertTrue(Providers.supportsStyle(spec("openrouter"), "google/gemini-3.8-flash-tts"))
         assertFalse(Providers.supportsStyle(spec("openrouter"), "hexgrad/kokoro-82m"))
+        // 阶跃的音色表按模型分：给 StepAudio 3 拉的那张不能拿来给 Mini 挑默认音色（英文界面会挑中 Mini 没有的 Chloe）
+        val forStep3 = Discovery(voices = listOf(VoiceSpec("lively-girl")), model = "stepaudio-3-tts")
+        I18n.apply(AppLanguage.EN)
+        assertEquals("lively-girl", Providers.defaultVoice(step, "stepaudio-3-tts", Providers.discoveredFor(step, forStep3, "stepaudio-3-tts")))
+        assertEquals("energeticconfident-female", Providers.defaultVoice(step, "step-tts-mini", Providers.discoveredFor(step, forStep3, "step-tts-mini")))
     }
 
     /* ---------------- 端到端：真实的 OkHttp 请求打到本机假服务 ---------------- */
@@ -442,6 +483,35 @@ class ProviderTest {
         assertTrue(pre.providerMessage!!.contains("grant not found"))
     }
 
+    /** 豆包语音合成 3.0：响应用的是官方文档里的样例（逐行 JSON：ready、audio…、final），错误体是对真实接口探测到的 */
+    @Test
+    fun seedTts3Stream() = withServer { server, base ->
+        val s = spec("volcengine-tts3")
+        val p = profile("volcengine-tts3") { it.copy(baseUrl = base) }
+        val audio = mp3(90)
+        val a = Base64.getEncoder().encodeToString(audio.copyOfRange(0, 40))
+        val b = Base64.getEncoder().encodeToString(audio.copyOfRange(40, audio.size))
+        server.enqueue(
+            MockResponse().setHeader("Content-Type", "text/plain; charset=utf-8").setBody(
+                """{"event":"ready","session_id":"s1"}""" + "\n" + """{"event":"audio","audio":"$a"}""" + "\n" +
+                    """{"event":"audio","audio":"$b"}""" + "\n" + """{"event":"final","is_final":true,"reason":"TTS_STREAM_FINAL_REASON_CLOSED"}""" + "\n"
+            )
+        )
+        assertTrue(runBlocking { HttpSpeech.synthesize(s, p, "你好") }.contentEquals(audio))
+        assertEquals("/api/v3/text-to-speech/multi_female_tuanzi_v3_uranus_bigtts/streaming", server.takeRequest().path)
+        // 流开了以后才冒出来的 error 事件：种类按目录里登记的走。这句原话里没有一个能猜出「鉴权」的词，登记漏了就会变成跳过这一段
+        server.enqueue(MockResponse().setBody("""{"event":"ready","session_id":"s2"}""" + "\n" + """{"event":"error","error":{"type":"authentication_error","code":"unauthorized","message":"Invalid X-Api-Key"}}"""))
+        val mid = (runCatching { runBlocking { HttpSpeech.synthesize(s, p, "你好") } }.exceptionOrNull() as NetException).error
+        assertEquals(NetCategory.AUTH, mid.category)
+        assertEquals("unauthorized", mid.providerCode)
+        assertEquals(200, mid.status)
+        // Key 无效是真实的 401
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"event":"error","error":{"type":"authentication_error","code":"unauthorized","message":"Invalid X-Api-Key","param":"","request_id":"r","log_id":"l"}}"""))
+        val auth = (runCatching { runBlocking { HttpSpeech.synthesize(s, p, "你好") } }.exceptionOrNull() as NetException).error
+        assertEquals(NetCategory.AUTH, auth.category)
+        assertEquals("Invalid X-Api-Key", auth.providerMessage)
+    }
+
     @Test
     fun urlAndBase64Json() = withServer { server, base ->
         // 通义：先回一个音频链接，再去把它取回来；取音频的那次请求不带鉴权头
@@ -455,6 +525,14 @@ class ProviderTest {
         val fetch = server.takeRequest()
         assertEquals("/files/a.wav", fetch.path)
         assertNull("Key 只发给目录里声明的那个接口", fetch.getHeader("Authorization"))
+
+        // Qwen-Audio 3.1：同样是先给链接。响应体是官方文档的样例，只把链接换成本机的
+        val qa = spec("dashscope-audio")
+        server.enqueue(MockResponse().setBody("""{"output":{"audio":{"data":"","id":"audio_12d7e9ec","expires_at":1795794025,"url":"$base/files/b.mp3"},"finish_reason":"stop"},"usage":{"input_tokens":11,"output_tokens":30,"total_tokens":41,"characters":21},"request_id":"12d7e9ec"}"""))
+        server.enqueue(MockResponse().setHeader("Content-Type", "audio/mpeg").setBody(okio.Buffer().write(mp3())))
+        assertTrue(runBlocking { HttpSpeech.synthesize(qa, profile("dashscope-audio") { it.copy(baseUrl = base) }, "你好") }.contentEquals(mp3()))
+        assertEquals("/services/audio/tts/SpeechSynthesizer", server.takeRequest().path)
+        assertEquals("/files/b.mp3", server.takeRequest().path)
 
         // Mistral：JSON 里的 base64
         val mi = spec("mistral")
@@ -594,6 +672,20 @@ class ProviderTest {
         assertTrue("翻页令牌照常带上：$second", second.endsWith("&page_token=p2"))
     }
 
+    /** Mistral 的音色列表搬到了 /v2（/v1 那张 2027-03-31 停用）：预置音色用 slug 引用，自己复刻的音色没有 slug、用 id */
+    @Test
+    fun mistralVoiceListV2() = withServer { server, base ->
+        val s = spec("mistral")
+        val p = profile("mistral") { it.copy(baseUrl = "$base/v1") }
+        server.enqueue(MockResponse().setBody("""{"data":[{"id":"6f1c0b9e-0000-4000-8000-000000000001","slug":"voice_3142","name":"Mei","languages":["zh"],"gender":"female","type":"preset"}],"next_page_token":"t2"}"""))
+        server.enqueue(MockResponse().setBody("""{"data":[{"id":"6f1c0b9e-0000-4000-8000-000000000002","slug":null,"name":"My clone","languages":["en_us"],"type":"custom"}],"next_page_token":null}"""))
+        val voices = runBlocking { HttpSpeech.list(s.listVoices[0], s, p) }
+        assertEquals(listOf("voice_3142", "6f1c0b9e-0000-4000-8000-000000000002"), voices.map { it.id })
+        assertEquals(listOf(false, true), voices.map { it.mine })
+        assertEquals("/v2/audio/voices?page_size=100", server.takeRequest().path)
+        assertEquals("/v2/audio/voices?page_size=100&page_token=t2", server.takeRequest().path)
+    }
+
     @Test
     fun voiceCatalogMergesAndHidesStaleOwnVoices() {
         val s = spec("minimax")
@@ -711,6 +803,18 @@ class ProviderTest {
         val guarded = SettingsStore.sanitizeTts(base.copy(customSpecs = listOf(evil)))
         assertTrue(guarded.customSpecs.isEmpty())
         assertEquals("https://openrouter.ai/api/v1", Providers.baseOf(Providers.specOf(guarded.profiles[0], guarded), guarded.profiles[0]))
+        // 服务商已经下架的模型（目录里登记的）：存档读回来换成这家的默认模型和默认音色；还在役的模型原样不动
+        val moved = SettingsStore.sanitizeTts(
+            base.copy(
+                profiles = listOf(
+                    profile("together") { it.copy(model = "canopylabs/orpheus-3b-0.1-ft", voice = "tara") },
+                    profile("openrouter") { it.copy(model = "zyphra/zonos-v0.1-hybrid", voice = "random") },
+                    profile("fish") { it.copy(model = "s2.1-pro", voice = "abc") }
+                )
+            )
+        )
+        assertEquals(listOf("hexgrad/Kokoro-82M", "hexgrad/kokoro-82m", "s2.1-pro"), moved.profiles.map { it.model })
+        assertEquals(listOf("zf_xiaoxiao", "zf_xiaoxiao", "abc"), moved.profiles.map { it.voice })
         // 内置服务商每家一个实例；自定义端点可以加很多个
         val two = Providers.newProfile(spec("custom"), listOf(Providers.newProfile(spec("custom"), emptyList())))
         assertTrue(two.id.startsWith("custom-"))

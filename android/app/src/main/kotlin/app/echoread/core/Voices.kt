@@ -101,21 +101,58 @@ object Voices {
 
     /* ---------------- 与语言无关的数据 ---------------- */
 
-    private val VOXTRAL_GENDER = mapOf("paul" to "m", "oliver" to "m", "jane" to "f", "marie" to "f")
-    private val MAI_GENDER = mapOf("Harper" to "f", "Valeria" to "f", "Soleil" to "f", "Klaus" to "m")
+    /** 女声名单 + 男声名单（空格分隔）→ 名字 → f / m */
+    private fun genders(f: String, m: String): Map<String, String> = f.split(' ').associateWith { "f" } + m.split(' ').associateWith { "m" }
 
-    private val DEEPGRAM_GENDER: Map<String, String> = run {
-        val f = "thalia agathe agustina amalthea andromeda antonia asteria athena aurelia aurora beatrix callista carina celeste " +
+    private val VOXTRAL_GENDER = mapOf("paul" to "m", "oliver" to "m", "jane" to "f", "marie" to "f")
+
+    /** MAI-Voice 各音色的性别（Azure 语言支持表）。Krit、Emily、Harry、Sage 两处官方文档说法不一，不标 */
+    private val MAI_GENDER = genders(
+        "Elena Elif Haena Harper Ioana Iris Isla Kavya Lan Lilla Luana Marta Masha Mei Mia Olivia Priya Reka Rosa Soleil Valeria",
+        "Alejo Andrei Arjun Aydin Bence Bo Caio Dhruv Ethan Grant Jasper Junho Klaus Lev Levente Luca Marc Nattapong Pedro Radu Rafael Rui Sander Wei"
+    )
+
+    private val DEEPGRAM_GENDER = genders(
+        "thalia agathe agustina amalthea andromeda antonia asteria athena aurelia aurora beatrix callista carina celeste " +
             "cinzia cora cordelia cornelia daphne delia demetra diana elara electra estrella gloria harmonia helena hera hestia iris " +
             "izanami juno kara lara leda livia luna maia melia minerva olivia ophelia pandora phoebe rhea selena selene silvia theia " +
-            "uzume vesta viktoria"
-        val m = "alvaro apollo arcas atlas cesare dionisio draco elio fabian flavio hector hermes hyperion javier julius jupiter lars " +
+            "uzume vesta viktoria",
+        "alvaro apollo arcas atlas cesare dionisio draco elio fabian flavio hector hermes hyperion javier julius jupiter lars " +
             "luciano mars neptune nestor odysseus orion orpheus pluto roman sander saturn sirio valerio zeus"
-        val map = HashMap<String, String>()
-        f.split(' ').forEach { map[it] = "f" }
-        m.split(' ').forEach { map[it] = "m" }
-        map
+    )
+
+    /**
+     * Voxtral 3 的 36 个预置音色（Mistral「Voxtral 3 voices」表），写成 `编号:名字:语种:性别`。
+     * 音色 ID 只是 voice_编号，名字、语种、性别都得查表；备注里留着地区口音和分不了组的小语种代码。
+     */
+    private val VOXTRAL3: Map<String, VoiceInfo> = listOf(
+        "3142:Mei:zh:f 478:Sheila:en-US:f 447:Margaret:en-US:f 485:Rob:en-US:m 3150:James:en-US:m 1787:Mary:en-GB:f 1786:Sky:en-GB:f",
+        "590:Harriet:en-GB:f 1788:David:en-GB:m 591:Fred:en-GB:m 3149:Hugo:en-GB:m 3147:Howard:en-GB:m 592:Marie:fr:f 3137:Manon:fr:f",
+        "589:Lea:fr:f 3141:Camille:fr:f 483:Elena:es:f 481:Heidi:de:f 482:Lorenzo:it:m 480:Gabriela:pt:f 3133:Haruto:ja:m 3136:Sung:ko:m",
+        "3135:Jin:ko:m 3145:Lotte:nl:f 3132:Tatiana:ru:f 3139:Ananya:hi:f 3153:Himanshu:hi:m 479:Maryam:ar:f 3143:Jordi:ca:m",
+        "3146:Olivia:hu:f 3134:Lars:no:m 3154:Leon:pl:m 3155:Irina:ro:f 3138:Oran:tr:m 3140:Taras:uk:m 3144:Huong:vi:f"
+    ).flatMap { it.split(' ') }.associate { row ->
+        val (n, name, lang, gender) = row.split(':')
+        val group = langGroupOf(lang)
+        "voice_$n" to VoiceInfo("voice_$n", name, group, gender, lang.takeIf { group != lang })
     }
+
+    /** 阶跃 StepAudio 3 在 OpenRouter 上开放的 7 个音色（名字、语种、性别来自阶跃的官方音色清单） */
+    private val STEPFUN: Map<String, VoiceInfo> = listOf(
+        VoiceInfo("lively-girl", "Chloe", "en", "f"), VoiceInfo("livelybreezy-female", "活力轻快", "zh", "f"),
+        VoiceInfo("elegantgentle-female", "气质温婉", "zh", "f"), VoiceInfo("magnetic-voiced-male", "Gideon", "en", "m"),
+        VoiceInfo("vibrant-youth", "Rhys", "en", "m"), VoiceInfo("soft-spoken-gentleman", "Owen", "en", "m"),
+        VoiceInfo("zixinnansheng", "自信男声", "zh", "m")
+    ).associateBy { it.id }
+
+    /** 通义 Qwen-Audio 具名音色的性别（阿里云音色列表），键是去掉版本后缀的名字 */
+    private val QWEN_AUDIO_GENDER = genders(
+        "loongmary loongeva longanhuan longanlingxin longanfengyue longanyuanfei longanlingxi longanxiaoxin longpaopao",
+        "loongjohn longanlufeng xunanchuan longjielidou longhuohuo longchuanshu"
+    )
+
+    /** 名字是小写、却只会说英语的三个：标成中文的话，中文界面会拿它当默认音色去读中文 */
+    private val QWEN_AUDIO_ENGLISH = setOf("loongjohn", "loongmary", "loongeva")
 
     private val GEMINI_IDS = listOf(
         "Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus",
@@ -141,7 +178,7 @@ object Voices {
     )
     private val HEYGEN_IDS = listOf("nadine", "tabitha", "bram", "gareth", "noelle", "meredith", "sabrina", "lucian", "weston", "vincent")
     private val QWEN3_IDS = listOf("vivian", "serena", "uncle_fu", "dylan", "eric", "ryan", "aiden", "ono_anna", "sohee")
-    private val ZONOS_IDS = listOf("american_female", "american_male", "british_female", "british_male", "random")
+    private val QWEN31_IDS = listOf("longanhuan_v3.1", "longanlingxin_v3.1", "longanfengyue_v3.1", "xunanchuan_v3.1")
     private val ORPHEUS_IDS = listOf("tara", "leah", "jess", "leo", "dan", "mia", "zac")
     private val SESAME_IDS = listOf("conversational_a", "conversational_b", "read_speech_a", "read_speech_b", "read_speech_c", "read_speech_d", "none")
     private val MAI_IDS = listOf("en-US-Harper:MAI-Voice-2", "es-MX-Valeria:MAI-Voice-2", "fr-FR-Soleil:MAI-Voice-2", "de-DE-Klaus:MAI-Voice-2")
@@ -166,10 +203,15 @@ object Voices {
         "aura-2-lars-nl", "aura-2-leda-nl", "aura-2-rhea-nl", "aura-2-roman-nl", "aura-2-sander-nl"
     )
 
-    /** 无在线列表时的兜底音色表（与 2026-11 线上 supported_voices 一致；大目录不内置，以在线列表为准） */
+    /** 无在线列表时的兜底音色表（与 2026-12 线上 supported_voices 一致；大目录只放几个稳妥的，以在线列表为准） */
     private val STATIC_VOICES: Map<String, List<String>> = mapOf(
         "hexgrad/kokoro-82m" to KOKORO_IDS,
-        "qwen/qwen-audio-3.0-tts-flash" to listOf("loongjohn", "longanhuan_v3.6"),
+        "qwen/qwen-audio-3.1-tts-flash" to QWEN31_IDS + listOf("Emily_v3.1", "Abby_v3.1", "Eric_v3.1", "Andy_v3.1"),
+        "qwen/qwen-audio-3.1-tts-plus" to QWEN31_IDS,
+        "qwen/qwen-audio-3.0-tts-flash" to listOf(
+            "loongjohn", "longanhuan_v3.6", "longanfengyue", "longanyuanfei", "longanlingxi", "longanxiaoxin", "longjielidou_v3.6",
+            "longpaopao_v3.6", "longhuohuo_v3.6", "longchuanshu_v3.6", "loongmary", "loongeva_v3.6"
+        ),
         "qwen/qwen-audio-3.0-tts-plus" to listOf("longanlingxin", "longanlufeng"),
         "google/gemini-3.1-flash-tts-preview" to GEMINI_IDS,
         "google/gemini-3.8-flash-tts" to GEMINI_IDS,
@@ -180,11 +222,15 @@ object Voices {
         "heygen/heygen-voice-1" to HEYGEN_IDS,
         "heygen/heygen-voice-1-turbo" to HEYGEN_IDS,
         "x-ai/grok-voice-tts-1.0" to listOf("eve", "ara", "rex", "sal", "leo"),
-        "zyphra/zonos-v0.1-transformer" to ZONOS_IDS,
-        "zyphra/zonos-v0.1-hybrid" to ZONOS_IDS,
         "canopylabs/orpheus-3b-0.1-ft" to ORPHEUS_IDS,
         "sesame/csm-1b" to SESAME_IDS,
+        "mistralai/voxtral-mini-tts-3-0" to VOXTRAL3.keys.toList() + VOXTRAL_IDS,
         "mistralai/voxtral-mini-tts-2603" to VOXTRAL_IDS,
+        "stepfun/stepaudio-3-tts" to STEPFUN.keys.toList(),
+        "bytedance-seed/seed-tts-3-0" to listOf(
+            "multi_female_tuanzi_v3_uranus_bigtts", "multi_male_m191_v3_uranus_bigtts",
+            "multi_female_dacey_v3_uranus_bigtts", "multi_male_tim_v3_uranus_bigtts"
+        ),
         "microsoft/mai-voice-2" to MAI_IDS,
         "microsoft/mai-voice-2-flash" to MAI_IDS,
         "deepgram/aura-2" to DEEPGRAM_IDS
@@ -251,21 +297,6 @@ object Voices {
             "none" to s.catalog.modelDefault
         )
 
-        val zonos = linkedMapOf(
-            "american_female" to VoiceInfo("american_female", s.catalog.usFemale, "en", "f"),
-            "american_male" to VoiceInfo("american_male", s.catalog.usMale, "en", "m"),
-            "british_female" to VoiceInfo("british_female", s.catalog.ukFemale, "en", "f"),
-            "british_male" to VoiceInfo("british_male", s.catalog.ukMale, "en", "m"),
-            "random" to VoiceInfo("random", s.catalog.random, "en", note = s.catalog.variesEachTime)
-        )
-
-        val qwen = linkedMapOf(
-            "loongjohn" to VoiceInfo("loongjohn", "Loong John", "zh", "m", s.catalog.chineseEnglish),
-            "longanhuan_v3.6" to VoiceInfo("longanhuan_v3.6", "Longan Huan", "zh"),
-            "longanlingxin" to VoiceInfo("longanlingxin", "Longan Lingxin", "zh"),
-            "longanlufeng" to VoiceInfo("longanlufeng", "Longan Lufeng", "zh")
-        )
-
         /** Qwen3 TTS 的 9 个预置说话人（官方模型卡 Qwen3-TTS-12Hz-1.7B-CustomVoice 的说话人表） */
         val qwen3 = linkedMapOf(
             "vivian" to VoiceInfo("vivian", "Vivian", "zh", "f", s.catalog.bright),
@@ -324,10 +355,15 @@ object Voices {
 
         val modelHints: Map<String, ModelHints> = mapOf(
             "hexgrad/kokoro-82m" to ModelHints("Kokoro", s.catalog.kokoroLangs, s.catalog.openLightweight, preferred = if (en) "af_heart" else "zf_xiaoxiao", zh = true),
-            "qwen/qwen-audio-3.0-tts-flash" to ModelHints(s.catalog.qwenTtsFlash, s.catalog.mostlyChinese, s.catalog.alibabaDashscopeTts, zh = true),
-            "qwen/qwen-audio-3.0-tts-plus" to ModelHints(s.catalog.qwenTtsPlus, s.catalog.mostlyChinese, s.catalog.alibabaDashscopeHq, zh = true),
+            "qwen/qwen-audio-3.1-tts-flash" to ModelHints("Qwen-Audio 3.1 Flash", multiZh, s.catalog.alibabaDashscopeTts, instructions = true, zh = true),
+            "qwen/qwen-audio-3.1-tts-plus" to ModelHints("Qwen-Audio 3.1 Plus", s.catalog.chineseEnglishMore, s.catalog.alibabaDashscopeHq, instructions = true, zh = true),
+            // 3.1 Next 没有音色这个参数：带了 voice 会被拒
+            "qwen/qwen-audio-3.1-tts-next" to ModelHints("Qwen-Audio 3.1 Next", voiceOptional = true),
+            "qwen/qwen-audio-3.0-tts-flash" to ModelHints(s.catalog.qwenTtsFlash, s.catalog.mostlyChinese, s.catalog.alibabaDashscopeTts, instructions = true, zh = true),
+            "qwen/qwen-audio-3.0-tts-plus" to ModelHints(s.catalog.qwenTtsPlus, s.catalog.mostlyChinese, s.catalog.alibabaDashscopeHq, instructions = true, zh = true),
             "minimax/speech-2.8-turbo" to ModelHints("MiniMax Turbo", s.catalog.chineseEnglishMore, freeVoice = minimaxFreeVoice, zh = true),
             "minimax/speech-2.8-hd" to ModelHints("MiniMax HD", s.catalog.chineseEnglishMore, freeVoice = minimaxFreeVoice, zh = true),
+            "fish-audio/s3-pro" to ModelHints("Fish S3 Pro", multiZh, freeVoice = fishFreeVoice, voiceOptional = true, cloning = true, instructions = true, zh = true),
             "fish-audio/s1" to ModelHints("Fish S1", multiZh, freeVoice = fishFreeVoice, voiceOptional = true, cloning = true, instructions = true, zh = true),
             "fish-audio/s2-pro" to ModelHints("Fish S2 Pro", multiZh, freeVoice = fishFreeVoice, voiceOptional = true, cloning = true, instructions = true, zh = true),
             "fish-audio/s2.1-pro" to ModelHints("Fish S2.1 Pro", multiZh, freeVoice = fishFreeVoice, voiceOptional = true, cloning = true, instructions = true, zh = true),
@@ -352,16 +388,20 @@ object Voices {
             "elevenlabs/eleven-flash-v2.5" to ModelHints("Eleven Flash v2.5", s.catalog.n32Languages, s.catalog.ultraLowLatency, zh = true),
             "elevenlabs/eleven-turbo-v2" to ModelHints("Eleven Turbo v2", s.catalog.english),
             "elevenlabs/eleven-flash-v2" to ModelHints("Eleven Flash v2", s.catalog.english, s.catalog.ultraLowLatency),
-            "mistralai/voxtral-mini-tts-3-0" to ModelHints("Voxtral TTS 3", note = s.catalog.emotionPaceTags, cloning = true),
+            "mistralai/voxtral-mini-tts-3-0" to ModelHints("Voxtral TTS 3", multiZh, s.catalog.emotionPaceTags, cloning = true, preferred = if (en) "voice_478" else "voice_3142", zh = true),
             "speechify/simba-3.5" to ModelHints("Simba 3.5", s.catalog.n48Languages),
-            "assemblyai/assemblyai-tts-1" to ModelHints("AssemblyAI TTS 1", s.catalog.multilingual),
-            "deepgram/flux-tts" to ModelHints("Flux TTS", s.catalog.english),
+            "assemblyai/assemblyai-tts-1-1" to ModelHints("AssemblyAI TTS 1.1", multiZh, preferred = if (en) "aai-nancy" else "aai-hongbin", zh = true),
+            "assemblyai/assemblyai-tts-1" to ModelHints("AssemblyAI TTS 1", s.catalog.multilingual, preferred = "aai-nancy"),
+            "stepfun/stepaudio-3-tts" to ModelHints("StepAudio 3", s.catalog.chineseEnglishMore, zh = true),
+            "bytedance-seed/seed-tts-3-0" to ModelHints(
+                "Seed TTS 3.0", multiZh, instructions = true, zh = true,
+                preferred = if (en) "multi_female_dacey_v3_uranus_bigtts" else "multi_female_tuanzi_v3_uranus_bigtts"
+            ),
+            "deepgram/flux-tts" to ModelHints("Flux TTS", s.catalog.multilingual),
             "x-ai/grok-voice-tts-1.0" to ModelHints("Grok Voice", s.catalog.n20LanguagesAutoDetected, zh = true),
             "microsoft/mai-voice-2" to ModelHints("MAI-Voice-2", s.catalog.n15Languages),
             "microsoft/mai-voice-2-flash" to ModelHints("MAI-Voice-2 Flash", s.catalog.n15Languages, s.catalog.lowLatencyTier),
             "deepgram/aura-2" to ModelHints("Aura-2", s.catalog.n7Languages),
-            "zyphra/zonos-v0.1-transformer" to ModelHints("Zonos", s.catalog.english),
-            "zyphra/zonos-v0.1-hybrid" to ModelHints("Zonos Hybrid", s.catalog.english),
             "canopylabs/orpheus-3b-0.1-ft" to ModelHints("Orpheus 3B", s.catalog.english),
             "sesame/csm-1b" to ModelHints("Sesame CSM", s.catalog.english),
             "mistralai/voxtral-mini-tts-2603" to ModelHints("Voxtral TTS", s.catalog.englishFrench, s.catalog.voxtralEmotionsNote, cloning = true)
@@ -387,14 +427,14 @@ object Voices {
             RecommendedModel("hexgrad/kokoro-82m", "Kokoro", s.catalog.cheapestTag),
             RecommendedModel("google/gemini-3.8-flash-tts", "Gemini 3.8", s.catalog.flagshipTag),
             RecommendedModel("elevenlabs/eleven-v4-turbo", "Eleven v4 Turbo", s.catalog.expressiveTag),
-            RecommendedModel("fish-audio/s2.1-pro-free:free", "Fish S2.1", s.common.free),
+            RecommendedModel("fish-audio/s3-pro:free", "Fish S3 Pro", s.common.free),
             RecommendedModel("microsoft/mai-voice-2.1", "MAI-Voice-2.1", s.catalog.longFormTag),
             RecommendedModel("x-ai/grok-voice-tts-1.0", "Grok Voice", s.catalog.multilingual)
         ) else listOf(
             RecommendedModel("hexgrad/kokoro-82m", "Kokoro", s.catalog.cheapestTag),
-            RecommendedModel("qwen/qwen-audio-3.0-tts-flash", s.catalog.qwenTts, s.common.chinese),
+            RecommendedModel("qwen/qwen-audio-3.1-tts-flash", s.catalog.qwenTts, s.common.chinese),
             RecommendedModel("minimax/speech-2.8-turbo", "MiniMax", s.catalog.audiobooksTag),
-            RecommendedModel("fish-audio/s2.1-pro-free:free", "Fish S2.1", s.common.free),
+            RecommendedModel("fish-audio/s3-pro:free", "Fish S3 Pro", s.common.free),
             RecommendedModel("google/gemini-3.8-flash-tts", "Gemini 3.8", s.catalog.flagshipTag),
             RecommendedModel("x-ai/grok-voice-tts-1.0", "Grok Voice", s.catalog.multilingual)
         )
@@ -413,7 +453,9 @@ object Voices {
     private val NAME_RE = Regex("^[a-z]+$")
     private val NAME_STYLE_VENDORS = setOf("elevenlabs", "heygen", "speechify")
     private val KOKORO_RE = Regex("^([a-z])([fm])_(.+)$")
-    private val DEEPGRAM_RE = Regex("^aura-2-([a-z]+)-([a-z]{2})$")
+    private val DEEPGRAM_RE = Regex("^(?:aura-2|flux)-([a-z]+)-([a-z]{2})$")
+    private val QWEN_MINOR_RE = Regex("^qwen-audio-[0-9.]+-tts-flash-([a-z]+)_([a-z_]+)$")
+    private val SEED_RE = Regex("^multi_(fe)?male_(.+)_v3_uranus_bigtts$")
     private val VOXTRAL_RE = Regex("^([a-z]{2})_([a-z]+)_([a-z]+)$")
     private val MAI_RE = Regex("^([a-z]{2})-([A-Z]{2})-([A-Za-z]+):")
 
@@ -440,6 +482,7 @@ object Voices {
             }
         }
         if (vendor == "mistralai") {
+            VOXTRAL3[voiceId]?.let { return it }
             val m = VOXTRAL_RE.find(voiceId)
             val loc = m?.let { t.voxtralLocale[it.groupValues[1]] }
             if (m != null && loc != null) {
@@ -456,10 +499,32 @@ object Voices {
         }
         if (vendor == "google") t.gemini[voiceId]?.let { return VoiceInfo(voiceId, voiceId, "multi", it.gender, it.note) }
         if (vendor == "x-ai") t.grok[voiceId]?.let { return it.copy(lang = "multi") }
-        if (vendor == "zyphra") t.zonos[voiceId]?.let { return it }
         if (vendor == "canopylabs") t.orpheus[voiceId]?.let { return it.copy(lang = "en") }
         if (vendor == "sesame") t.sesame[voiceId]?.let { return VoiceInfo(voiceId, it, "en") }
-        if (vendor == "qwen") (t.qwen[voiceId] ?: t.qwen3[voiceId])?.let { return it }
+        if (vendor == "qwen") t.qwen3[voiceId]?.let { return it }
+        if (cid.startsWith("qwen/qwen-audio-")) {
+            // 小语种专用音色：`模型名-名字_语种[_地区]`，语种就写在 ID 里
+            QWEN_MINOR_RE.find(voiceId)?.let { m ->
+                val tag = m.groupValues[2].replace('_', '-')
+                return VoiceInfo(voiceId, cap(m.groupValues[1]), langGroupOf(tag), note = tag)
+            }
+            // 其余是 `名字[_v3.x]`：首字母大写的是英语专用音色，小写的是中文音色（另有三个小写的英语音色）
+            val name = voiceId.substringBefore("_v")
+            if (NAME_RE.matches(name.lowercase())) {
+                val english = name[0].isUpperCase() || name in QWEN_AUDIO_ENGLISH
+                return VoiceInfo(voiceId, cap(name), if (english) "en" else "zh", QWEN_AUDIO_GENDER[name])
+            }
+        }
+        if (vendor == "stepfun") STEPFUN[voiceId]?.let { return it }
+        // 豆包 3.0 的音色 ID 里只有性别和一个拼音 / 英文名，语种要看在线列表之外的官方音色表，这里不猜
+        if (vendor == "bytedance-seed") SEED_RE.find(voiceId)?.let { m ->
+            return VoiceInfo(voiceId, cap(m.groupValues[2]), gender = if (m.groupValues[1].isEmpty()) "m" else "f")
+        }
+        // AssemblyAI：`aai-名字`。只标出两个中文音色（hongbin 普通话、heitung 粤语），其余音色各说各的语言
+        if (vendor == "assemblyai" && voiceId.startsWith("aai-")) {
+            val name = voiceId.removePrefix("aai-")
+            return VoiceInfo(voiceId, cap(name), "zh".takeIf { name == "hongbin" || name == "heitung" })
+        }
         // 纯小写人名式的音色 ID（ElevenLabs / HeyGen / Speechify…）：至少把首字母大写，别让音色表看起来像变量名
         if (vendor in NAME_STYLE_VENDORS && NAME_RE.matches(voiceId)) return VoiceInfo(voiceId, cap(voiceId))
         if (vendor == "minimax") t.minimaxSuggestions.firstOrNull { it.id == voiceId }?.let { return it }

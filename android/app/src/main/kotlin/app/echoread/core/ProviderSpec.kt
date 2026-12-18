@@ -67,6 +67,8 @@ data class ProviderSpec(
     /** 全服务商通用的音色；模型自带音色表时以模型的为准 */
     val voices: List<VoiceSpec> = emptyList(),
     val defaultModel: String = "",
+    /** 服务商已经下架的模型 ID。存档里还选着它的服务，读档时换成 [defaultModel]，音色跟着换成默认的 */
+    val removedModels: List<String> = emptyList(),
     /** 默认音色：中文界面 / 英文界面各一个（英文留空则同中文） */
     val defaultVoice: String = "",
     val defaultVoiceEn: String = "",

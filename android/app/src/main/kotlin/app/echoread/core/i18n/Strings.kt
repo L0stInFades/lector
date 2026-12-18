@@ -401,13 +401,6 @@ interface Strings {
         val readSpeechC: String
         val readSpeechD: String
         val modelDefault: String
-        val usFemale: String
-        val usMale: String
-        val ukFemale: String
-        val ukMale: String
-        val random: String
-        val variesEachTime: String
-        val chineseEnglish: String
         val gentleSoft: String
         val lowMellow: String
         val beijingDialect: String

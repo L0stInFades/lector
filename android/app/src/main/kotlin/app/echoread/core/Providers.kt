@@ -237,6 +237,12 @@ object Providers {
     fun modelOptions(spec: ProviderSpec, d: Discovery?): List<TtsModelInfo> =
         d?.models?.takeIf { it.isNotEmpty() } ?: spec.models.map { TtsModelInfo(id = it.id, name = it.name.ifBlank { it.id }) }
 
+    /** 在线拉到的音色表里对 [model] 还作数的部分：音色表按模型分的服务商（阶跃、Together），给别的模型拉的那张不能用 */
+    fun discoveredFor(spec: ProviderSpec, d: Discovery?, model: String): List<VoiceSpec> {
+        val modelScoped = spec.listVoices.any { "model" in Template.names(it.url) }
+        return d?.voices.orEmpty().takeIf { !modelScoped || d?.model == model }.orEmpty()
+    }
+
     /**
      * 当前模型可选的音色：我的音色 → 目录里的 → 在线拉到的（去重）。
      * 列表缓存与当前「端点 + Key」对不上时不摆出「我的音色」—— 那是上一个账户的私有音色。
@@ -244,10 +250,7 @@ object Providers {
     fun voiceCatalog(spec: ProviderSpec, p: VoiceProfile, d: Discovery?): List<VoiceInfo> {
         val model = modelOf(spec, p)
         val sameAccount = d != null && (d.fp.isEmpty() || d.fp == fingerprint(spec, p))
-        val modelScoped = spec.listVoices.any { "model" in Template.names(it.url) }
-        val discovered = d?.voices.orEmpty()
-            .filter { sameAccount || !it.mine }
-            .takeIf { !modelScoped || d?.model == model }.orEmpty()
+        val discovered = discoveredFor(spec, d, model).filter { sameAccount || !it.mine }
         val server = d?.models?.firstOrNull { it.id == model }?.voices
         return when {
             spec.kind == ProviderSpec.KIND_GEMINI -> Voices.geminiCatalog(discovered.map { Voices.geminiEntryOf(it) })

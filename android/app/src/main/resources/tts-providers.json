@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 20261126,
+  "revision": 20261218,
   "providers": [
     {
       "id": "openrouter",
@@ -13,6 +13,11 @@
       "badges": ["aggregator", "free_models"],
       "style": true,
       "defaultModel": "hexgrad/kokoro-82m",
+      "removedModels": [
+        "openai/gpt-4o-mini-tts", "openai/gpt-4o-mini-tts-2025-12-15", "openai/tts-1", "openai/tts-1-hd",
+        "google/gemini-2.5-flash-preview-tts", "google/gemini-2.5-pro-preview-tts",
+        "zyphra/zonos-v0.1-transformer", "zyphra/zonos-v0.1-hybrid"
+      ],
       "defaultVoice": "zf_xiaoxiao",
       "defaultVoiceEn": "af_heart",
       "color": "#C8FF00",
@@ -24,7 +29,7 @@
       "kind": "gemini",
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
       "keyUrl": "https://aistudio.google.com/apikey",
-      "docsUrl": "https://ai.google.dev/gemini-api/docs/speech-generation",
+      "docsUrl": "https://aistudio.google.com/docs/speech-generation",
       "keyHint": "AIza...",
       "badges": ["free_tier", "cloning"],
       "style": true,
@@ -44,7 +49,7 @@
       "name": "ElevenLabs",
       "kind": "http",
       "baseUrl": "https://api.elevenlabs.io",
-      "keyUrl": "https://elevenlabs.io/app/settings/api-keys",
+      "keyUrl": "https://elevenlabs.io/app/developers/api-keys",
       "docsUrl": "https://elevenlabs.io/docs/api-reference/text-to-speech/convert",
       "keyHint": "sk_...",
       "badges": ["free_tier", "cloning"],
@@ -131,7 +136,7 @@
       "docsUrl": "https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech",
       "badges": ["free_tier", "long_form"],
       "fields": [
-        {"id": "region", "default": "eastasia", "hint": "eastasia / eastus / japaneast"}
+        {"id": "region", "default": "eastasia", "hint": "eastasia / southeastasia / eastus"}
       ],
       "voices": [
         {"id": "zh-CN-XiaoxiaoNeural", "name": "晓晓 Xiaoxiao", "lang": "zh-CN", "gender": "f"},
@@ -223,7 +228,7 @@
       "name": "Inworld",
       "kind": "openai",
       "baseUrl": "https://api.inworld.ai/v1",
-      "keyUrl": "https://platform.inworld.ai/",
+      "keyUrl": "https://platform.inworld.ai/api-keys",
       "docsUrl": "https://docs.inworld.ai/tts/openai-compatibility",
       "badges": ["expressive", "cheap"],
       "style": true,
@@ -259,14 +264,38 @@
       "kind": "http",
       "baseUrl": "https://api.x.ai/v1",
       "keyUrl": "https://console.x.ai/team/default/api-keys",
-      "docsUrl": "https://docs.x.ai/developers/model-capabilities/audio/text-to-speech",
+      "docsUrl": "https://docs.grok.com/developers/model-capabilities/audio/text-to-speech",
       "keyHint": "xai-...",
       "badges": ["multilingual", "long_form"],
       "voices": [
-        {"id": "eve", "name": "Eve", "lang": "multi", "gender": "f"},
+        {"id": "eve", "name": "Eve", "lang": "multi", "gender": "f", "tags": ["British"]},
         {"id": "ara", "name": "Ara", "lang": "multi", "gender": "f"},
         {"id": "rex", "name": "Rex", "lang": "multi", "gender": "m"},
-        {"id": "sal", "name": "Sal", "lang": "multi"}
+        {"id": "sal", "name": "Sal", "lang": "multi"},
+        {"id": "leo", "name": "Leo", "lang": "multi", "tags": ["British"]},
+        {"id": "orion", "name": "Orion", "lang": "multi", "tags": ["Narration", "Audiobooks"]},
+        {"id": "carina", "name": "Carina", "lang": "multi", "tags": ["Wellness", "Support"]},
+        {"id": "zagan", "name": "Zagan", "lang": "multi", "tags": ["Characters", "Narration"]},
+        {"id": "helix", "name": "Helix", "lang": "multi", "tags": ["Commentary", "Podcast"]},
+        {"id": "luna", "name": "Luna", "lang": "multi", "tags": ["Education", "Assistant"]},
+        {"id": "iris", "name": "Iris", "lang": "multi", "tags": ["Sales", "Support"]},
+        {"id": "altair", "name": "Altair", "lang": "multi", "tags": ["Advertising", "Narration"]},
+        {"id": "zenith", "name": "Zenith", "lang": "multi", "tags": ["Sales", "Advertising"]},
+        {"id": "perseus", "name": "Perseus", "lang": "multi", "tags": ["Advertising", "Narration"]},
+        {"id": "helios", "name": "Helios", "lang": "multi", "tags": ["Assistant", "Wellness"]},
+        {"id": "lux", "name": "Lux", "lang": "multi", "tags": ["Wellness", "Narration"]},
+        {"id": "kepler", "name": "Kepler", "lang": "multi", "tags": ["Advertising", "Podcast"]},
+        {"id": "rigel", "name": "Rigel", "lang": "multi", "tags": ["Assistant", "Support"]},
+        {"id": "cosmo", "name": "Cosmo", "lang": "multi", "tags": ["Education", "Podcast"]},
+        {"id": "celeste", "name": "Celeste", "lang": "multi", "tags": ["Support", "Assistant"]},
+        {"id": "ursa", "name": "Ursa", "lang": "multi", "tags": ["Assistant", "Podcast"]},
+        {"id": "sirius", "name": "Sirius", "lang": "multi", "tags": ["Commentary", "Characters"]},
+        {"id": "lumen", "name": "Lumen", "lang": "multi", "tags": ["Education", "Advertising"]},
+        {"id": "castor", "name": "Castor", "lang": "multi", "tags": ["Sales", "Support"]},
+        {"id": "naksh", "name": "Naksh", "lang": "multi", "tags": ["Assistant", "Support"]},
+        {"id": "atlas", "name": "Atlas", "lang": "multi", "tags": ["Sales", "Assistant"]},
+        {"id": "aurora", "name": "Aurora", "lang": "multi", "tags": ["Support", "Assistant"]},
+        {"id": "liora", "name": "Liora", "lang": "multi", "tags": ["Wellness", "Assistant"]}
       ],
       "defaultVoice": "eve",
       "synth": {
@@ -320,14 +349,17 @@
       },
       "listVoices": [
         {
-          "url": "{base}/audio/voices?limit=100",
+          "url": "{base}/../v2/audio/voices?page_size=100",
           "headers": {"Authorization": "Bearer {key}"},
-          "items": "items",
-          "id": "id",
+          "items": "data",
+          "id": "slug|id",
           "name": "name",
           "lang": "languages.0",
           "gender": "gender",
-          "maxPages": 1
+          "mine": "type",
+          "mineValues": ["custom"],
+          "next": "next_page_token",
+          "nextParam": "page_token"
         }
       ],
       "color": "#FA520F",
@@ -344,11 +376,29 @@
       "maxChars": 2000,
       "voices": [
         {"id": "flux-hannah-en", "name": "Hannah", "lang": "en", "gender": "f"},
+        {"id": "flux-sienna-en", "name": "Sienna", "lang": "en", "gender": "f"},
+        {"id": "flux-jess-en", "name": "Jess", "lang": "en", "gender": "f"},
+        {"id": "flux-heather-en", "name": "Heather", "lang": "en", "gender": "f"},
         {"id": "flux-haley-en", "name": "Haley", "lang": "en", "gender": "f"},
-        {"id": "flux-kit-en", "name": "Kit", "lang": "en"},
         {"id": "flux-cliff-en", "name": "Cliff", "lang": "en", "gender": "m"},
+        {"id": "flux-jordan-en", "name": "Jordan", "lang": "en", "gender": "m"},
+        {"id": "flux-cole-en", "name": "Cole", "lang": "en", "gender": "m"},
+        {"id": "flux-warren-en", "name": "Warren", "lang": "en", "gender": "m", "tags": ["British"]},
+        {"id": "flux-kit-en", "name": "Kit", "lang": "en", "gender": "m", "tags": ["British"]},
         {"id": "flux-wenjing-zh", "name": "文静 Wenjing", "lang": "zh", "gender": "f", "tags": ["Early Access"]},
-        {"id": "flux-haoran-zh", "name": "浩然 Haoran", "lang": "zh", "gender": "m", "tags": ["Early Access"]}
+        {"id": "flux-lijuan-zh", "name": "Lijuan", "lang": "zh", "gender": "f", "tags": ["Early Access"]},
+        {"id": "flux-shufen-zh", "name": "Shufen", "lang": "zh", "gender": "f", "tags": ["Early Access"]},
+        {"id": "flux-zhen-zh", "name": "Zhen", "lang": "zh", "gender": "f", "tags": ["Early Access"]},
+        {"id": "flux-haoran-zh", "name": "浩然 Haoran", "lang": "zh", "gender": "m", "tags": ["Early Access"]},
+        {"id": "flux-bo-zh", "name": "Bo", "lang": "zh", "gender": "m", "tags": ["Early Access"]},
+        {"id": "flux-jian-zh", "name": "Jian", "lang": "zh", "gender": "m", "tags": ["Early Access"]},
+        {"id": "flux-jie-zh", "name": "Jie", "lang": "zh", "gender": "m", "tags": ["Early Access"]},
+        {"id": "flux-wenbo-zh", "name": "Wenbo", "lang": "zh", "gender": "m", "tags": ["Early Access"]},
+        {"id": "flux-chiaying-zh", "name": "Chiaying", "lang": "zh-TW", "gender": "f", "tags": ["Taiwanese", "Early Access"]},
+        {"id": "flux-yawen-zh", "name": "Yawen", "lang": "zh-TW", "gender": "f", "tags": ["Taiwanese", "Early Access"]},
+        {"id": "flux-yuting-zh", "name": "Yuting", "lang": "zh-TW", "gender": "f", "tags": ["Taiwanese", "Early Access"]},
+        {"id": "flux-kuanyu-zh", "name": "Kuanyu", "lang": "zh-TW", "gender": "m", "tags": ["Taiwanese", "Early Access"]},
+        {"id": "flux-manlok-zh", "name": "Manlok", "lang": "yue", "gender": "m", "tags": ["Cantonese", "Early Access"]}
       ],
       "defaultVoice": "flux-wenjing-zh",
       "defaultVoiceEn": "flux-hannah-en",
@@ -373,11 +423,10 @@
             {"id": "af_heart", "name": "Heart", "lang": "en-US", "gender": "f"}, {"id": "am_michael", "name": "Michael", "lang": "en-US", "gender": "m"}]},
         {"id": "Qwen/Qwen3-TTS-12Hz-1.7B", "name": "Qwen3 TTS", "langs": 10, "zh": true,
           "voices": [{"id": "vivian", "name": "Vivian", "lang": "zh", "gender": "f"}, {"id": "serena", "name": "Serena", "lang": "zh", "gender": "f"},
-            {"id": "ryan", "name": "Ryan", "lang": "en", "gender": "m"}]},
-        {"id": "canopylabs/orpheus-3b-0.1-ft", "name": "Orpheus 3B", "badges": ["expressive"],
-          "voices": [{"id": "tara", "name": "Tara", "lang": "en", "gender": "f"}, {"id": "leo", "name": "Leo", "lang": "en", "gender": "m"}]}
+            {"id": "ryan", "name": "Ryan", "lang": "en", "gender": "m"}]}
       ],
       "defaultModel": "hexgrad/Kokoro-82M",
+      "removedModels": ["canopylabs/orpheus-3b-0.1-ft"],
       "defaultVoice": "zf_xiaoxiao",
       "defaultVoiceEn": "af_heart",
       "listVoices": [
@@ -397,7 +446,7 @@
       "name": "MiniMax",
       "kind": "http",
       "baseUrl": "https://api.minimax.io",
-      "keyUrl": "https://platform.minimax.io/user-center/basic-information/interface-key",
+      "keyUrl": "https://platform.minimax.io/console/keys",
       "docsUrl": "https://platform.minimax.io/docs/api-reference/speech-t2a-http",
       "badges": ["long_form", "cloning"],
       "maxChars": 3000,
@@ -411,7 +460,7 @@
         {"id": "Chinese (Mandarin)_Radio_Host", "name": "Radio Host", "lang": "zh", "gender": "m"},
         {"id": "Chinese (Mandarin)_Male_Announcer", "name": "Male Announcer", "lang": "zh", "gender": "m"},
         {"id": "Chinese (Mandarin)_Gentleman", "name": "Gentleman", "lang": "zh", "gender": "m"},
-        {"id": "Chinese (Mandarin)_Lyrical_Voice", "name": "Lyrical Voice", "lang": "zh"},
+        {"id": "Chinese (Mandarin)_Lyrical_Voice", "name": "Lyrical Voice", "lang": "zh", "gender": "m"},
         {"id": "Chinese (Mandarin)_News_Anchor", "name": "News Anchor", "lang": "zh", "gender": "f"},
         {"id": "English_expressive_narrator", "name": "Expressive Narrator", "lang": "en", "gender": "m"}
       ],
@@ -458,8 +507,8 @@
       "name": "MiniMax 国内版",
       "kind": "http",
       "baseUrl": "https://api.minimax.cn",
-      "keyUrl": "https://platform.minimaxi.com/user-center/basic-information/interface-key",
-      "docsUrl": "https://platform.minimaxi.com/docs/api-reference/speech-t2a-http",
+      "keyUrl": "https://platform.minimax.cn/console/keys",
+      "docsUrl": "https://platform.minimax.cn/docs/api-reference/speech-t2a-http",
       "region": "cn",
       "badges": ["long_form", "cloning"],
       "maxChars": 3000,
@@ -522,18 +571,20 @@
       "name": "Fish Audio",
       "kind": "http",
       "baseUrl": "https://api.fish.audio",
-      "keyUrl": "https://fish.audio/app/api-keys/",
+      "keyUrl": "https://fish.audio/app/developers/api-keys/",
       "docsUrl": "https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech",
       "badges": ["cloning", "free_models", "expressive"],
       "voiceMode": "free",
       "voiceOptional": true,
       "models": [
-        {"id": "s2.1-pro", "name": "S2.1 Pro", "zh": true, "badges": ["flagship"]},
-        {"id": "s2.1-pro-free", "name": "S2.1 Pro Free", "zh": true, "badges": ["free"]},
-        {"id": "s2-pro", "name": "S2 Pro", "zh": true},
-        {"id": "drama-3", "name": "Drama 3", "zh": true, "badges": ["expressive"]}
+        {"id": "s3-pro", "name": "S3 Pro", "langs": 68, "zh": true, "badges": ["flagship"]},
+        {"id": "s3-pro-free", "name": "S3 Pro Free", "langs": 68, "zh": true, "badges": ["free"]},
+        {"id": "drama-3", "name": "Drama 3", "zh": true, "badges": ["expressive"]},
+        {"id": "s2.1-pro", "name": "S2.1 Pro", "langs": 83, "zh": true},
+        {"id": "s2.1-pro-free", "name": "S2.1 Pro Free", "langs": 83, "zh": true},
+        {"id": "s2-pro", "name": "S2 Pro", "zh": true}
       ],
-      "defaultModel": "s2.1-pro",
+      "defaultModel": "s3-pro",
       "synth": {
         "url": "{base}/v1/tts",
         "headers": {"Authorization": "Bearer {key}", "model": "{model}"},
@@ -602,12 +653,63 @@
       "logo": "M22.956 6.521H12.522c-.577 0-1.044 .468-1.044 1.044v3.13c0 .577-.466 1.044-1.043 1.044H1.044c-.577 0-1.044 .467-1.044 1.044v4.174C0 17.533 .467 18 1.044 18h10.434c.577 0 1.044-.467 1.044-1.043v-3.13c0-.578 .466-1.044 1.043-1.044h9.391c.577 0 1.044-.467 1.044-1.044V7.565c0-.576-.467-1.044-1.044-1.044z"
     },
     {
+      "id": "volcengine-tts3",
+      "name": "火山引擎 · 豆包语音 3.0",
+      "kind": "http",
+      "baseUrl": "https://voice.cn-beijing.volces.com",
+      "keyUrl": "https://console.volcengine.com/speech/new/setting/apikeys",
+      "docsUrl": "https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-http-streaming",
+      "region": "cn",
+      "badges": ["long_form", "expressive", "multilingual"],
+      "maxChars": 2000,
+      "models": [
+        {"id": "doubao-seed-tts-3.0", "name": "豆包语音合成 3.0", "langs": 100, "zh": true, "badges": ["flagship"]}
+      ],
+      "voices": [
+        {"id": "multi_female_tuanzi_v3_uranus_bigtts", "name": "团子", "lang": "zh", "gender": "f"},
+        {"id": "multi_female_wenroushunv_v3_uranus_bigtts", "name": "温柔淑女", "lang": "zh", "gender": "f"},
+        {"id": "multi_female_zhixingnv_v3_uranus_bigtts", "name": "知性女声", "lang": "zh", "gender": "f"},
+        {"id": "multi_male_m191_v3_uranus_bigtts", "name": "云舟", "lang": "zh", "gender": "m"},
+        {"id": "multi_male_taocheng_v3_uranus_bigtts", "name": "小天", "lang": "zh", "gender": "m"},
+        {"id": "multi_male_xuanyijieshuo_v3_uranus_bigtts", "name": "悬疑解说", "lang": "zh", "gender": "m", "tags": ["有声阅读"]},
+        {"id": "multi_male_qingcang_v3_uranus_bigtts", "name": "擎苍", "lang": "zh", "gender": "m", "tags": ["有声阅读"]},
+        {"id": "multi_male_ruyayichen_v3_uranus_bigtts", "name": "儒雅逸辰", "lang": "zh", "gender": "m"},
+        {"id": "multi_female_dacey_v3_uranus_bigtts", "name": "Dacey", "lang": "en", "gender": "f"},
+        {"id": "multi_male_tim_v3_uranus_bigtts", "name": "Tim", "lang": "en", "gender": "m"},
+        {"id": "multi_male_audiobooknick_v3_uranus_bigtts", "name": "Peter", "lang": "en", "gender": "m", "tags": ["有声阅读"]},
+        {"id": "multi_male_benukaudiobook_v3_uranus_bigtts", "name": "Tobias", "lang": "en-GB", "gender": "m", "tags": ["有声阅读"]}
+      ],
+      "defaultModel": "doubao-seed-tts-3.0",
+      "defaultVoice": "multi_female_tuanzi_v3_uranus_bigtts",
+      "defaultVoiceEn": "multi_female_dacey_v3_uranus_bigtts",
+      "synth": {
+        "url": "{base}/api/v3/text-to-speech/{voice}/streaming",
+        "headers": {"X-Api-Key": "{key}"},
+        "json": {
+          "text": "{text}",
+          "model_id": "{model}",
+          "enable_inline_tag": false,
+          "output_format": {"format": "mp3", "sample_rate": 24000}
+        },
+        "response": {
+          "type": "lines", "audio": "audio", "encoding": "base64",
+          "errorCode": "error.code", "errorMessage": "error.message",
+          "errorKinds": {
+            "unauthorized": "auth", "invalid_api_key": "auth", "missing_api_key": "auth", "invalid_authorization_header": "auth",
+            "insufficient_credits": "quota", "rate_limit_exceeded": "rate", "concurrent_limit_exceeded": "rate"
+          }
+        }
+      },
+      "color": "#006EFF",
+      "logo": ".5@M7.29 5.36L3.148 21.737a.215 .215 0 0 0 .203 .261h8.29a.214 .214 0 0 0 .215-.261L7.7 5.359a.214 .214 0 0 0-.41 0z|M4.553 16.18l-1.406 5.558a.214 .214 0 0 0 .203 .261h2.42h-4.551a.214 .214 0 0 1-.214-.26l2.275-8.961a.214 .214 0 0 1 .409 0l.864 3.402z|.5@M14.44 0.15a.214 .214 0 0 0-.41 0L8.366 21.739a.214 .214 0 0 0 .214 .261H19.9a.214 .214 0 0 0 .215-.261L14.44 .151z|M16.694 22h3.207a.215 .215 0 0 0 .214-.262l-1.839-6.993l1.164-4.592a.214 .214 0 0 1 .411 0l2.951 11.586a.214 .214 0 0 1-.214 .261h-5.894z|M10.278 7.741L6.685 21.736a.214 .214 0 0 0 .214 .264h7.17a.216 .216 0 0 0 .214-.166a.216 .216 0 0 0 0-.098L10.687 7.742a.214 .214 0 0 0-.409 0z"
+    },
+    {
       "id": "volcengine",
       "name": "火山引擎 · 豆包语音",
       "kind": "http",
       "baseUrl": "https://openspeech.bytedance.com",
       "keyUrl": "https://console.volcengine.com/speech/new/setting/apikeys",
-      "docsUrl": "https://www.volcengine.com/docs/6561/1598757",
+      "docsUrl": "https://docs.volcengine.com/docs/doubao-voice/unidirectional-streaming-text-to-speech-http",
       "region": "cn",
       "badges": ["long_form", "expressive"],
       "maxChars": 1000,
@@ -644,11 +746,61 @@
       "logo": ".5@M7.29 5.36L3.148 21.737a.215 .215 0 0 0 .203 .261h8.29a.214 .214 0 0 0 .215-.261L7.7 5.359a.214 .214 0 0 0-.41 0z|M4.553 16.18l-1.406 5.558a.214 .214 0 0 0 .203 .261h2.42h-4.551a.214 .214 0 0 1-.214-.26l2.275-8.961a.214 .214 0 0 1 .409 0l.864 3.402z|.5@M14.44 0.15a.214 .214 0 0 0-.41 0L8.366 21.739a.214 .214 0 0 0 .214 .261H19.9a.214 .214 0 0 0 .215-.261L14.44 .151z|M16.694 22h3.207a.215 .215 0 0 0 .214-.262l-1.839-6.993l1.164-4.592a.214 .214 0 0 1 .411 0l2.951 11.586a.214 .214 0 0 1-.214 .261h-5.894z|M10.278 7.741L6.685 21.736a.214 .214 0 0 0 .214 .264h7.17a.216 .216 0 0 0 .214-.166a.216 .216 0 0 0 0-.098L10.687 7.742a.214 .214 0 0 0-.409 0z"
     },
     {
+      "id": "dashscope-audio",
+      "name": "阿里云百炼 · Qwen-Audio TTS",
+      "kind": "http",
+      "baseUrl": "https://dashscope.aliyuncs.com/api/v1",
+      "keyUrl": "https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key",
+      "docsUrl": "https://help.aliyun.com/zh/model-studio/qwen-audio-tts-http-api",
+      "keyHint": "sk-...",
+      "region": "cn",
+      "badges": ["cheap", "multilingual", "expressive"],
+      "style": true,
+      "maxChars": 600,
+      "models": [
+        {"id": "qwen-audio-3.1-tts-flash", "name": "Qwen-Audio 3.1 TTS Flash", "zh": true, "badges": ["fast", "cheap"],
+          "voices": [
+            {"id": "longanhuan_v3.1", "name": "龙安欢", "lang": "multi", "gender": "f"},
+            {"id": "longanlingxin_v3.1", "name": "龙安灵心", "lang": "multi", "gender": "f"},
+            {"id": "longanfengyue_v3.1", "name": "龙安风悦", "lang": "multi", "gender": "f"},
+            {"id": "xunanchuan_v3.1", "name": "许南川", "lang": "multi", "gender": "m"},
+            {"id": "longyue_v3.1", "name": "龙悦", "lang": "zh", "gender": "f", "tags": ["有声书"]},
+            {"id": "xieshurou_v3.1", "name": "谢舒柔", "lang": "zh", "gender": "f", "tags": ["有声书"]},
+            {"id": "anxiaolan_v3.1", "name": "安小岚", "lang": "zh", "gender": "f", "tags": ["有声书"]},
+            {"id": "longnan_v3.1", "name": "龙楠", "lang": "zh", "gender": "m", "tags": ["有声书"]},
+            {"id": "huozhuoshi_v3.1", "name": "霍拙石", "lang": "zh", "gender": "m", "tags": ["有声书"]},
+            {"id": "anmingyuan_v3.1", "name": "安明远", "lang": "zh", "gender": "m", "tags": ["有声书"]},
+            {"id": "Abby_v3.1", "name": "Abby", "lang": "en-US", "gender": "f"},
+            {"id": "Andy_v3.1", "name": "Andy", "lang": "en-US", "gender": "m"},
+            {"id": "Emily_v3.1", "name": "Emily", "lang": "en-GB", "gender": "f"},
+            {"id": "Eric_v3.1", "name": "Eric", "lang": "en-GB", "gender": "m"}
+          ]},
+        {"id": "qwen-audio-3.1-tts-plus", "name": "Qwen-Audio 3.1 TTS Plus", "zh": true, "badges": ["flagship"]}
+      ],
+      "voices": [
+        {"id": "longanhuan_v3.1", "name": "龙安欢", "lang": "multi", "gender": "f"},
+        {"id": "longanlingxin_v3.1", "name": "龙安灵心", "lang": "multi", "gender": "f"},
+        {"id": "longanfengyue_v3.1", "name": "龙安风悦", "lang": "multi", "gender": "f"},
+        {"id": "xunanchuan_v3.1", "name": "许南川", "lang": "multi", "gender": "m"}
+      ],
+      "defaultModel": "qwen-audio-3.1-tts-flash",
+      "defaultVoice": "longanhuan_v3.1",
+      "defaultVoiceEn": "Abby_v3.1",
+      "synth": {
+        "url": "{base}/services/audio/tts/SpeechSynthesizer",
+        "headers": {"Authorization": "Bearer {key}"},
+        "json": {"model": "{model}", "input": {"text": "{text}", "voice": "{voice}", "format": "mp3", "sample_rate": 24000, "instruction": "{style?}"}},
+        "response": {"type": "json", "audio": "output.audio.url", "encoding": "url"}
+      },
+      "color": "#615CED",
+      "logo": ".4@M6.336 8.919v6.162l5.335-3.083L6.337 8.92z|.8@M21.394 5.288s-.006-.006-.01-.006L17.01 2.754L6.336 8.92l5.335 3.082l9.701-5.6l.016-.01a.635 .635 0 0 0 .006-1.1v-.003z|M21.71 12.465a.62 .62 0 0 0-.316 .085s-.006 0-.009 .003l-4.375 2.528l5.05 2.915h.006a2.06 2.06 0 0 0 .28-1.04v-3.855a.637 .637 0 0 0-.636-.636z|.8@M22.06 17.996l-5.05-2.915L6.34 21.242l4.27 2.465s.016 .006 .022 .012a2.102 2.102 0 0 0 2.093 0c.006-.003 .016-.006 .022-.012l8.538-4.93c.003 0 .006-.003 .01-.006c.321-.183 .589-.45 .775-.772h-.006l-.004-.003z|M11.672 11.998l-5.336 3.083l-1.444 .832l-3.605 2.083H1.28c.173 .303 .416 .555 .709 .738l.078 .044l.016 .01l.02 .012l4.232 2.442l10.671-6.161l-5.335-3.082z|.6@M12.74 0.29c-.1-.06-.208-.107-.315-.148c-.02-.006-.038-.016-.057-.022a2.121 2.121 0 0 0-.7-.12c-.233 0-.457 .038-.668 .11l-.031 .01a2.196 2.196 0 0 0-.372 .17L2.068 5.222s-.003 0-.006 .003c-.324 .183-.592 .451-.781 .773h.006l5.049 2.918L17.01 2.758L12.74 .29z|.3@M1.287 6.001H1.28A2.06 2.06 0 0 0 1 7.041v9.915c0 .378 .1 .735 .28 1.043h.007l5.049-2.918V8.919l-5.05-2.918z"
+    },
+    {
       "id": "dashscope",
       "name": "阿里云百炼 · 通义千问 TTS",
       "kind": "http",
       "baseUrl": "https://dashscope.aliyuncs.com/api/v1",
-      "keyUrl": "https://bailian.console.aliyun.com/?tab=model#/api-key",
+      "keyUrl": "https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key",
       "docsUrl": "https://help.aliyun.com/zh/model-studio/qwen-tts-api",
       "keyHint": "sk-...",
       "region": "cn",
@@ -678,6 +830,7 @@
         "json": {"model": "{model}", "input": {"text": "{text}", "voice": "{voice}"}},
         "response": {"type": "json", "audio": "output.audio.url", "encoding": "url"}
       },
+      "sunset": "2027-03-01",
       "color": "#615CED",
       "logo": ".4@M6.336 8.919v6.162l5.335-3.083L6.337 8.92z|.8@M21.394 5.288s-.006-.006-.01-.006L17.01 2.754L6.336 8.92l5.335 3.082l9.701-5.6l.016-.01a.635 .635 0 0 0 .006-1.1v-.003z|M21.71 12.465a.62 .62 0 0 0-.316 .085s-.006 0-.009 .003l-4.375 2.528l5.05 2.915h.006a2.06 2.06 0 0 0 .28-1.04v-3.855a.637 .637 0 0 0-.636-.636z|.8@M22.06 17.996l-5.05-2.915L6.34 21.242l4.27 2.465s.016 .006 .022 .012a2.102 2.102 0 0 0 2.093 0c.006-.003 .016-.006 .022-.012l8.538-4.93c.003 0 .006-.003 .01-.006c.321-.183 .589-.45 .775-.772h-.006l-.004-.003z|M11.672 11.998l-5.336 3.083l-1.444 .832l-3.605 2.083H1.28c.173 .303 .416 .555 .709 .738l.078 .044l.016 .01l.02 .012l4.232 2.442l10.671-6.161l-5.335-3.082z|.6@M12.74 0.29c-.1-.06-.208-.107-.315-.148c-.02-.006-.038-.016-.057-.022a2.121 2.121 0 0 0-.7-.12c-.233 0-.457 .038-.668 .11l-.031 .01a2.196 2.196 0 0 0-.372 .17L2.068 5.222s-.003 0-.006 .003c-.324 .183-.592 .451-.781 .773h.006l5.049 2.918L17.01 2.758L12.74 .29z|.3@M1.287 6.001H1.28A2.06 2.06 0 0 0 1 7.041v9.915c0 .378 .1 .735 .28 1.043h.007l5.049-2.918V8.919l-5.05-2.918z"
     },
@@ -687,7 +840,7 @@
       "kind": "openai",
       "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
       "keyUrl": "https://bigmodel.cn/usercenter/proj-mgmt/apikeys",
-      "docsUrl": "https://docs.bigmodel.cn/",
+      "docsUrl": "https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-tts",
       "region": "cn",
       "badges": ["cheap"],
       "format": "wav",
@@ -724,8 +877,17 @@
       "models": [
         {"id": "stepaudio-3-tts", "name": "StepAudio 3 TTS", "zh": true, "badges": ["flagship"]},
         {"id": "stepaudio-2.5-tts", "name": "StepAudio 2.5 TTS", "zh": true},
-        {"id": "step-tts-2", "name": "Step TTS 2", "zh": true, "style": false},
-        {"id": "step-tts-mini", "name": "Step TTS Mini", "zh": true, "style": false, "badges": ["fast", "cheap"]}
+        {"id": "step-tts-2", "name": "Step TTS 2", "zh": true, "style": false, "sunset": "2026-12-24"},
+        {"id": "step-tts-mini", "name": "Step TTS Mini", "zh": true, "style": false, "badges": ["fast", "cheap"],
+          "voices": [
+            {"id": "wenrounvsheng", "name": "温柔女声", "lang": "zh", "gender": "f"},
+            {"id": "wenrougongzi", "name": "温柔公子", "lang": "zh", "gender": "m", "tags": ["有声书"]},
+            {"id": "cixingnansheng", "name": "磁性男声", "lang": "zh", "gender": "m"},
+            {"id": "boyinnansheng", "name": "播音男声", "lang": "zh", "gender": "m"},
+            {"id": "ruyananshi", "name": "儒雅男士", "lang": "zh", "gender": "m"},
+            {"id": "shenchennanyin", "name": "深沉男音", "lang": "zh", "gender": "m"},
+            {"id": "energeticconfident-female", "name": "Zoe", "lang": "en", "gender": "f"}
+          ]}
       ],
       "voices": [
         {"id": "zixinnansheng", "name": "自信男声", "lang": "zh", "gender": "m", "tags": ["有声书"]},
@@ -733,10 +895,14 @@
         {"id": "wenxiuxiaozhe", "name": "文秀小哲", "lang": "zh", "tags": ["有声书"]},
         {"id": "cixingnansheng", "name": "磁性男声", "lang": "zh", "gender": "m"},
         {"id": "boyinnansheng", "name": "播音男声", "lang": "zh", "gender": "m"},
-        {"id": "wenrounvsheng", "name": "温柔女声", "lang": "zh", "gender": "f"}
+        {"id": "wenrounvsheng", "name": "温柔女声", "lang": "zh", "gender": "f"},
+        {"id": "lively-girl", "name": "Chloe", "lang": "en", "gender": "f"},
+        {"id": "magnetic-voiced-male", "name": "Gideon", "lang": "en", "gender": "m"},
+        {"id": "soft-spoken-gentleman", "name": "Owen", "lang": "en", "gender": "m"}
       ],
       "defaultModel": "stepaudio-3-tts",
       "defaultVoice": "wenrounvsheng",
+      "defaultVoiceEn": "lively-girl",
       "listVoices": [
         {
           "url": "{base}/audio/system_voices?model={model}",

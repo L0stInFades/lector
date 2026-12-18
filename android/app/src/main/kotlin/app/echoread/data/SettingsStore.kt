@@ -138,7 +138,7 @@ class SettingsStore(context: Context, private val vault: Vault = KeystoreVault()
         val optional = if (spec.id == Providers.OPENROUTER) Voices.modelHints(model)?.voiceOptional == true else spec.voiceOptional
         val voice = if (mem != null && (mem.isNotEmpty() || optional)) mem else when (spec.id) {
             Providers.OPENROUTER -> Voices.defaultVoiceFor(model, serverVoices(profileId, model))
-            else -> Providers.defaultVoice(spec, model, _discovery.value[profileId]?.voices.orEmpty())
+            else -> Providers.defaultVoice(spec, model, Providers.discoveredFor(spec, _discovery.value[profileId], model))
         }
         updateProfile(profileId) { it.copy(model = model, voice = voice, voiceByModel = it.voiceByModel + (model to voice)) }
     }
@@ -167,12 +167,6 @@ class SettingsStore(context: Context, private val vault: Vault = KeystoreVault()
         private const val KEY_MODELS = "tts-models"
         private const val KEY_MODELS_AT = "tts-models-at"
         private const val KEY_DISCOVERY = "tts-discovery"
-
-        /** OpenRouter 已下架的历史 TTS 模型：存量配置迁移到现役默认模型 */
-        private val REMOVED_OR_MODELS = setOf(
-            "openai/gpt-4o-mini-tts", "openai/gpt-4o-mini-tts-2025-12-15", "openai/tts-1", "openai/tts-1-hd",
-            "google/gemini-2.5-flash-preview-tts", "google/gemini-2.5-pro-preview-tts"
-        )
 
         private val FORMATS = setOf("", "mp3", "opus", "pcm", "wav", "flac", "aac")
 
@@ -203,7 +197,8 @@ class SettingsStore(context: Context, private val vault: Vault = KeystoreVault()
             var out = p
             if (out.format !in FORMATS) out = out.copy(format = "")
             if (out.model.isBlank() && spec.defaultModel.isNotBlank()) out = out.copy(model = spec.defaultModel)
-            if (spec.id == Providers.OPENROUTER && out.model in REMOVED_OR_MODELS) {
+            // 目录里登记为已下架的模型：换成这家的现役默认模型
+            if (out.model in spec.removedModels) {
                 out = out.copy(model = spec.defaultModel, voice = Providers.defaultVoice(spec, spec.defaultModel))
             }
             return out
